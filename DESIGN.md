@@ -61,6 +61,19 @@ See `tests/README.md` (command, what it checks, dated result). Offline evidence,
 - Frequency pipeline (1.0.5): offline only; the remaining steps are in `TESTING.md` under the 2026-10-14 entry.
 - Drill fast-exit fix and seed-predicted opening (2026-10-28, unreleased): both passed in game in NoBrainer the same day (identical `drill.lua`, NoBrainer `DESIGN.md`); BetterBrainer's own build is not yet tested in game (`TESTING.md`, 2026-10-28).
 
+## In-game tests still open
+
+What has been built and not yet seen in the game, one line per test (format in `docs/testing.md`; `python -I tools\mod-status.py --open-tests` lists every mod's). Remove a line when its test has been run and record the result under Runtime status. Older "untested" notes elsewhere in this file are history: this list is the current one.
+
+- [special] Hack a Frequency device (communications-hack event) at speed 5, DMF debug log on -> the log has `Frequency pipeline: three tests sent` and no `differed` line; the hack solves. (released; open since 2026-10-14)
+- [special] In cm_habs with only BetterBrainer on, Drill speed 5 and the DMF debug log on, hack a decoder twice -> each logs `Drill opening: frame ...`, neither closes by itself. (released; open since 2026-10-28)
+- [special] In cm_habs, re-hack a decoder after an interrupt, walking in with W held -> the Drill solves without closing by itself and the log has no `Drill: unexplained node` line. (released; open since 2026-11-08)
+- [special] In cm_habs at Drill speed 5, right-click the moment a Drill opens and press E again at once -> the re-entry logs no `Drill opening` line and still solves. (released; open since 2026-10-28)
+- [special] Hot join a cm_habs mission in progress and hack a decoder at Drill speed 5 -> it solves with no mistake; the log has an opening or one `differs` line, never `unexplained`. (released; open since 2026-10-28)
+- [special] In a mission with a scan objective, scan the three objects -> each highlight stays on while aiming away and goes out right after its own scan completes. (released; open since 2026-10-05)
+- [mission] Disable the mod in Mod Options with a hack terminal open, enable it, then reopen the terminal -> no press or held key while disabled, no fail sound, and the reopened hack solves. (released; open since 2026-11-08)
+- [special] At about 300 ms ping in cm_habs, solve Drill decoders at speed 5 with the DMF debug log on -> count the `Drill press: waited` lines after confirmed holds (wanted before a decision). (released; open since 2026-11-08)
+
 ## Open items
 - 2026-11-08: Frequency can test a previous session's target after a re-entry within about one round trip of an exit, then loses every later receipt to the wrong test until the player cancels and re-enters (offline, forced timing; receipts carry no session id). Parked by user decision: Frequency is only seen on the communication-hack event device; revisit with the pipeline's first in-game check.
 - 2026-11-08: unmeasured whether the scanner view opens a frame after the minigame entry; until it opens the core passes input through (`BetterBrainer.lua`, `solve_input`). Check with an Auspex trace on a Drill entry with W held.
