@@ -1,19 +1,37 @@
 # BetterBrainer: design
-Status 2026-11-09: 1.2.0 released (1.1.0 plus the Search and Drill input fixes, the both-enabled warning and shared core helpers; Decisions, 2026-11-08), together with NoBrainer 4.3.0 with the same shared code. ModID `BetterBrainer`. Verified: static and offline (see Tests); the Drill and Balance code passed in game in NoBrainer; the Frequency pipeline is not yet confirmed in game.
+Status: 1.2.0 is released (tag `v1.2.0`, 2026-11-09, GitHub and Nexus), together with NoBrainer 4.3.0 with the same shared code.
+No shipped file has changed since the tag. ModID `BetterBrainer`.
+Verified static and offline (Tests). Seen in game (Runtime status): 1.0.4 at speed 5, and the Balance centre hold and the Drill input fix in this mod's own build.
+The Drill opening, the fast-exit fix and the Search input fix are seen in NoBrainer's build of the same code only.
+Not confirmed in game: the Frequency pipeline and the other lines of In-game tests still open.
 Do not enable together with NoBrainer: both automate the same input.
-Relation to NoBrainer (`mods/active/NoBrainer/DESIGN.md`): NoBrainer = this mod + servo skull + Symbols reroll + Search transition skip. The workspace sync tool keeps the shared code the same (`tools/mod-sync.json`, `docs/validation.md`, Sync groups): change it here, run `python -I tools\sync-mods.py propagate --mod BetterBrainer`, test and commit both mods, then `record` the group. Identical files are copied; `symbols.lua`, `search.lua`, the core and the data files are merged into NoBrainer's versions, which carry its additions. A release fails while the shared code differs (user requirement 2026-11-08). Never add reroll or transition skip back to BetterBrainer (user decision 2026-10-25: too strong).
+
+## Shared code with NoBrainer
+- NoBrainer = this mod + servo skull + Symbols reroll + Search transition skip (`mods/active/NoBrainer/DESIGN.md`).
+- The workspace sync tool keeps the shared code the same (`tools/mod-sync.json`; `docs/validation.md`, Sync groups).
+- A change to shared code, made in either mod: `python -I tools\sync-mods.py propagate --mod <Mod>`, test and commit both mods, then `record` the group.
+- Identical files are copied. `symbols.lua`, `search.lua`, the core and the data files are merged into NoBrainer's versions, which carry its additions.
+- A release fails while the shared code differs (user requirement 2026-11-08).
+- Never add reroll or transition skip back to BetterBrainer (user decision 2026-10-25: too strong).
 
 ## Files
 - `BetterBrainer.lua`: settings cache, input routing (`InputService._get` scoped to the local `HumanInputHandler` samples), session selection from `PlayerCharacterStateMinigame._update_input`, and the server input-state gate.
+  - Also in the core: the client seed counter (`ctx.initial_seed`), the entry-frame lookup of the minigame being entered, the shared input tables and receipt tracker (`ctx.openings`), and the both-enabled warning.
 - `symbols.lua`, `search.lua`, `drill.lua`, `frequency.lua`, `balance.lua`, `scan.lua`: one solver each, `return function(ctx) ... return module end`.
 - `BetterBrainer_data.lua`, `BetterBrainer_localization.lua`: options and strings (en, zh-cn, zh-tw, ru).
 - `tests/`: offline LuaJIT harnesses on the game's own Lua (`tests/README.md`). `TESTING.md`: validation history and in-game acceptance.
+- `DESIGN-HISTORY.md`: older statuses, test rounds and replaced decisions moved out of this file; not kept current.
 
 ## Decisions
-- 2026-10-14 (user: "make it happen", after a read-only speed analysis the same day): build the three largest speed-ups: Search transition skip and Symbols reroll by reopening the terminal, and the Frequency pipeline. Rejected then: seed-predicted Drill and Search openings (they rely on a client reproducing each minigame extension's seed), and the final press and cancel in the same frame (a dropped press frame ends the session unsolved).
-- 2026-10-25 (user: "jag vill återgå i betterbrainer till 1.0.4 ... de är för starka"): remove Symbols reroll, Search transition skip and their reopen controller from BetterBrainer; they live on in NoBrainer (its `DESIGN.md` has their design and in-game history). BetterBrainer keeps the Frequency pipeline (user decision the same day). `symbols.lua`, `search.lua`, `BetterBrainer_data.lua` and `BetterBrainer_localization.lua` are the 1.0.4 files; the core is 1.0.4 plus the pipeline's session-frame report, consumed-input flag and neutral first frame. The pipeline acts at speed 5 and needs no setting; it switches itself off for the mission after a mismatch, so failures cost time, never a wrong press.
+- 2026-10-14 (user: "make it happen", after a read-only speed analysis the same day): build the three largest speed-ups: the Frequency pipeline, and Search transition skip and Symbols reroll by reopening the terminal.
+  - Rejected then and still: the final press and cancel in the same frame (a dropped press frame ends the session unsolved).
+  - Rejected then: seed-predicted Drill and Search openings, because they rely on a client reproducing each minigame extension's seed.
+  - Since then the client seed counter does that (in game since 2026-10-25) and the Drill opening was built (2026-10-28, below). A Search entry-frame opening is still not done (2026-11-08, below).
+- 2026-10-25 (user: "jag vill återgå i betterbrainer till 1.0.4 ... de är för starka"): Symbols reroll, Search transition skip and their reopen controller are not in BetterBrainer.
+  - They live on in NoBrainer; its `DESIGN.md` has their design and in-game history.
+  - BetterBrainer keeps the Frequency pipeline (user decision the same day).
+  - The pipeline acts at speed 5 and needs no setting; it switches itself off for the mission after a mismatch, so failures cost time, never a wrong press.
 - 2026-10-28 (user: "Ja, rätta den", after the bug was found in NoBrainer the same day): the Drill fast exit requires this session's receipts (`drill.completed`: `fresh` and `is_completed`). A decoder needs a new hack after every interrupt; `decode_interrupt` returns the solved minigame to gameplay, but the client keeps the solved stage until the new setup's `rpc_minigame_sync_set_stage` (`minigame_drill.lua:57-64`, `minigame_base.lua:52-54,82-92,200-213`, `decoder_device_extension.lua:204-220`). The fast exit then cancelled the new session as soon as the scanner view was open, which the server ran as an ordinary cancel. Shown offline (`tests/reopen_spec.lua`, fails without the fix); how often it happened in game depends on whether the view opens before the receipts, which is unmeasured.
-
 - 2026-10-28 (user: "ja", asked whether the Drill code was in BetterBrainer too): the Drill seed-predicted opening comes here unchanged from NoBrainer, with its client seed counter (`ctx.initial_seed`) and entry-frame minigame lookup in the core. Design, failure handling and the in-game check are in NoBrainer's `DESIGN.md` (Drill seed-predicted opening; Runtime status 2026-10-28). It is not one of the reopen features the 2026-10-25 decision keeps out: it sends the first move earlier and never closes or reopens a terminal.
 - 2026-10-28 (user: "bygg den i nobrainer först, och fungerar den bra lägger vi in den i betterbrainer också"; after the in-game checks: "Ja, BetterBrainer"): Balance holds the point as close to the centre as the server allows. NoBrainer's `balance.lua` is copied here unchanged.
 - 2026-11-08 (user: "fixa nu allt utom F1", after a review and a recheck of its findings against this file and `TESTING.md`):
@@ -24,8 +42,6 @@ Relation to NoBrainer (`mods/active/NoBrainer/DESIGN.md`): NoBrainer = this mod 
 
 ## Balance centre hold (`balance.lua`)
 - The design, the offline numbers and the in-game checks are in NoBrainer's `DESIGN.md` (Balance centre hold, Runtime status). In short, it cancels the outward push in full and steers along a velocity target toward the centre with a braking curve. The 1.0.4 controller scaled its command by 0.35 and rested about 0.13 radii off centre.
-- In game as NoBrainer, client of a mission server, 2026-10-28: the point stayed within 0.01-0.02 radii of the centre between kicks at normal ping, and within 0.03-0.04 at 311 ms. Kick peaks were 0.11-0.14 and 0.28-0.41; it never reached the edge.
-- In game as BetterBrainer 1.1.0 (the only minigame mod loaded and enabled), client of a mission server, 2026-11-08, recorded with an Auspex streamed trace of `minigame_balance:start/stop/set_position/on_axis_set` (`balance-trace-1108`, beside the mission record `mission-balance-1108`): one Balance session of 10.07 s; 519 server positions received, 0.025 radii from the centre on average, 0.12 at most (single peaks of 0.08-0.12, presumably kicks), never at the edge (1.0); 525 axis inputs, 519 of them non-zero. No hitches during the session (about 136 fps, longest frame 10 ms), no log lines from the mod, Auspex 0.016-0.026 ms a frame. The player answered with the OK key 0.67 s after the stop. Not shown by this trace: whether the session ended in success (the objective's progression and the interaction result were not recorded).
 
 ## Frequency pipeline (`frequency.lua`)
 - The server scores any test RPC against its current target without checking the sender (`minigame_system.lua:198-218`, `minigame_frequency.lua:252-284`). The next target is drawn from the seed and rerolled against the server's current frequency (`minigame_frequency.lua:67-103`).
@@ -49,17 +65,34 @@ Relation to NoBrainer (`mods/active/NoBrainer/DESIGN.md`): NoBrainer = this mod 
 
 ## Tests
 See `tests/README.md` (command, what it checks, dated result). Offline evidence, not in-game results.
-- 2026-11-08: speed 85/85 (12 new lifecycle cases: disable, gameplay exit, unload and auto-solve off mid-session leave no automation and no mistake), search 25/25 (4 new, fail without the fix), drill 36/36, reopen 14/14 (1 new, fails without the fix), balance 7/7, scan markers 4/4. The core-helper cuts gave byte-identical output.
-- 2026-10-14, `tests/reopen_spec.lua`: Frequency pipeline mean solve 0.280 -> 0.136 s at 30 ms, 1.120 -> 0.472 s at 165 ms, 0.040 s on a local server; zero mistakes.
-- 2026-10-25, after removing reroll and transition skip: `tests/reopen_spec.lua` 6/6 (Frequency cases only, same results), speed 73/73, search 21/21, drill 36/36, scan markers 4/4.
-- 2026-10-28, Drill seed-predicted opening: `tests/reopen_spec.lua` 13/13 (the six Frequency cases plus NoBrainer's seven Drill cases, ported with its harness changes); kept board 3.045 s against 3.143 s without the opening at 30 ms receipts, 3.224 s against 3.458 s at 165 ms. Speed 73/73, search 21/21, drill 36/36, balance 7/7, scan markers 4/4.
-- 2026-10-28, Drill fast-exit fix: `tests/reopen_spec.lua` 7/7 (6/7 without the fix: the Drill re-hack after a decoder interrupt closed unsolved on every seed it reached), speed 73/73, search 21/21, drill 36/36, scan markers 4/4.
+- Counts at 1.2.0 (2026-11-08): speed 85/85, search 25/25, drill 36/36, reopen 14/14, balance 7/7, scan markers 4/4.
+- `speed_spec.lua`: the receipt and timing gates of Frequency, Search, Symbols and Scan, and whole solves with delayed receipts.
+  - It includes 12 lifecycle cases: disable, gameplay exit, unload and auto-solve off mid-session leave no automation and no mistake.
+- `search_spec.lua`: the Search pre-send, and 4 held-key and click cases that fail without the 2026-11-08 input fix.
+- `drill_spec.lua`: the Drill aim planner and transition hold.
+- `reopen_spec.lua`: six Frequency pipeline cases, seven Drill opening cases and one Drill case with W held into a first hack and a re-hack.
+  - The W-held case fails without the 2026-11-08 input fix.
+  - One opening case is the re-hack after a decoder interrupt. Without the fast-exit fix it closed unsolved on every seed it reached.
+- `balance_spec.lua`: the Balance centre hold (numbers in NoBrainer's `DESIGN.md`). `scan_marker_spec.lua`: the Scan highlight markers.
+- Measured, Frequency pipeline (`reopen_spec.lua`, 2026-10-14): mean solve 0.280 -> 0.136 s at 30 ms, 1.120 -> 0.472 s at 165 ms, 0.040 s on a local server; zero mistakes.
+- Measured, Drill opening (`reopen_spec.lua`, 2026-10-28): kept board 3.045 s against 3.143 s without the opening at 30 ms receipts, 3.224 s against 3.458 s at 165 ms.
 
 ## Runtime status
-- 2026-11-08 input fixes and both-enabled warning: in game 2026-11-09 (`cm_habs`, client, Drill speed 1): two Drill hacks entered with W held kept planned aim on (every move predicted, no `unexplained`); all 48 hook targets hooked. Not yet seen in game: a decoder re-hack, Search, the warning (`TESTING.md`, 2026-11-08).
-- 1.0.4: user-tested in remote missions at speed 5 (`TESTING.md`).
-- Frequency pipeline (1.0.5): offline only; the remaining steps are in `TESTING.md` under the 2026-10-14 entry.
-- Drill fast-exit fix and seed-predicted opening (2026-10-28, unreleased): both passed in game in NoBrainer the same day (identical `drill.lua`, NoBrainer `DESIGN.md`); BetterBrainer's own build is not yet tested in game (`TESTING.md`, 2026-10-28).
+Every row is a client of a mission server. A NoBrainer row counts here because the code it names is the same in both mods (sync group).
+- 1.0.4, remote missions at speed 5: user-tested (`TESTING.md`).
+- Balance centre hold, NoBrainer build, 2026-10-28: the point stayed within 0.01-0.02 radii of the centre between kicks at normal ping, and within 0.03-0.04 at 311 ms.
+  - Kick peaks were 0.11-0.14 and 0.28-0.41; it never reached the edge.
+- Balance centre hold, BetterBrainer 1.1.0 as the only minigame mod, 2026-11-08: one session of 10.07 s, 519 server positions, 0.025 radii from the centre on average, 0.12 at most, never at the edge.
+  - Single peaks of 0.08-0.12 (presumably kicks); 525 axis inputs, 519 non-zero; no hitches (about 136 fps), no log lines from the mod.
+  - Auspex streamed trace `balance-trace-1108` beside the mission record `mission-balance-1108`. Not shown by it: whether the session ended in success.
+- Drill fast-exit fix and seed-predicted opening (shipped in 1.1.0), NoBrainer build, `cm_habs`, Drill speed 5, 2026-10-28: both passed (identical `drill.lua`; NoBrainer `DESIGN.md`, Runtime status).
+  - BetterBrainer's own build has only a load check in the hub that day: 48 hook targets hooked, no error (`TESTING.md`, 2026-10-28).
+- Drill input fix (1.2.0), only BetterBrainer loaded, `cm_habs`, Drill speed 1, 2026-11-09: two Drill hacks entered with W held kept planned aim on (every move predicted, no `unexplained`).
+  - All 48 hook targets hooked (`auspex hooks --mod BetterBrainer`).
+- Search input fix (1.2.0), NoBrainer build, `fm_cargo`, Search speed 5, 2026-11-09: three hacks with W held and left-clicks, no mistake (`TESTING.md`, 2026-11-08 entry; NoBrainer `DESIGN.md`).
+  - No reopen ran at those terminals, so the transitions ran the code BetterBrainer has too.
+- Both-enabled warning, 2026-11-09: each mod logged it once at game start. On this PC DMF sends mod warnings to the log only, so it never shows in chat here.
+- Frequency pipeline (in releases since 1.0.5): offline only.
 
 ## In-game tests still open
 
@@ -78,4 +111,3 @@ What has been built and not yet seen in the game, one line per test (format in `
 - 2026-11-08: Frequency can test a previous session's target after a re-entry within about one round trip of an exit, then loses every later receipt to the wrong test until the player cancels and re-enters (offline, forced timing; receipts carry no session id). Parked by user decision: Frequency is only seen on the communication-hack event device; revisit with the pipeline's first in-game check.
 - 2026-11-08: unmeasured whether the scanner view opens a frame after the minigame entry; until it opens the core passes input through (`BetterBrainer.lua`, `solve_input`). Check with an Auspex trace on a Drill entry with W held.
 - 2026-11-08: measure before deciding: Drill presses after a confirmed hold at about 300 ms (`Drill press: waited` lines) and how often the Frequency pipeline misses the server report of the session's first frame.
-- 2026-10-14: verify the Frequency pipeline in game as a dedicated-server client at speed 5 (`TESTING.md`, step 3).
