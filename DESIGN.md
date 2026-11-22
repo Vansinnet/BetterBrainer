@@ -98,14 +98,18 @@ Every row is a client of a mission server. A NoBrainer row counts here because t
 
 What has been built and not yet seen in the game, one line per test (format in `docs/testing.md`; `python -I tools\mod-status.py --open-tests` lists every mod's). Remove a line when its test has been run and record the result under Runtime status. Older "untested" notes elsewhere in this file are history: this list is the current one.
 
-- [special] Hack a Frequency device (communications-hack event) at speed 5, DMF debug log on -> the log has `Frequency pipeline: three tests sent` and no `differed` line; the hack solves. (released; open since 2026-10-14)
-- [special] In cm_habs with only BetterBrainer on, Drill speed 5 and the DMF debug log on, hack a decoder twice -> each logs `Drill opening: frame ...`, neither closes by itself. (released; open since 2026-10-28)
 - [special] In cm_habs, re-hack a decoder after an interrupt, walking in with W held -> the Drill solves without closing by itself and the log has no `Drill: unexplained node` line. (released; open since 2026-11-08)
-- [special] In cm_habs at Drill speed 5, right-click the moment a Drill opens and press E again at once -> the re-entry logs no `Drill opening` line and still solves. (released; open since 2026-10-28)
 - [special] Hot join a cm_habs mission in progress and hack a decoder at Drill speed 5 -> it solves with no mistake; the log has an opening or one `differs` line, never `unexplained`. (released; open since 2026-10-28)
-- [special] In a mission with a scan objective, scan the three objects -> each highlight stays on while aiming away and goes out right after its own scan completes. (released; open since 2026-10-05)
 - [mission] Disable the mod in Mod Options with a hack terminal open, enable it, then reopen the terminal -> no press or held key while disabled, no fail sound, and the reopened hack solves. (released; open since 2026-11-08)
-- [special] At about 300 ms ping in cm_habs, solve Drill decoders at speed 5 with the DMF debug log on -> count the `Drill press: waited` lines after confirmed holds (wanted before a decision). (released; open since 2026-11-08)
+
+## In-game tests written off
+Written off 2026-11-22: the user judged these to confirm features that already work for players; only tests that could reveal a hidden problem (a log error, something left on screen or in memory, a stuck input) stay open. Never run; kept as a record of what was not seen in game.
+
+- [special] Hack a Frequency device (communications-hack event) at speed 5, DMF debug log on -> the log has `Frequency pipeline: three tests sent` and no `differed` line; the hack solves.
+- [special] In cm_habs with only BetterBrainer on, Drill speed 5 and the DMF debug log on, hack a decoder twice -> each logs `Drill opening: frame ...`, neither closes by itself.
+- [special] In cm_habs at Drill speed 5, right-click the moment a Drill opens and press E again at once -> the re-entry logs no `Drill opening` line and still solves.
+- [special] In a mission with a scan objective, scan the three objects -> each highlight stays on while aiming away and goes out right after its own scan completes.
+- [special] At about 300 ms ping in cm_habs, solve Drill decoders at speed 5 with the DMF debug log on -> count the `Drill press: waited` lines after confirmed holds (wanted before a decision).
 
 ## Open items
 - 2026-11-08: Frequency can test a previous session's target after a re-entry within about one round trip of an exit, then loses every later receipt to the wrong test until the player cancels and re-enters (offline, forced timing; receipts carry no session id). Parked by user decision: Frequency is only seen on the communication-hack event device; revisit with the pipeline's first in-game check.
