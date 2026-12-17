@@ -1,8 +1,8 @@
 # BetterBrainer: design
 Status: 1.2.0 is released (tag `v1.2.0`, 2026-11-09, GitHub and Nexus), together with NoBrainer 4.3.0 with the same shared code.
-No shipped file has changed since the tag. ModID `BetterBrainer`.
+Since the tag: the Search seed-predicted opening (2026-12-17, not released). ModID `BetterBrainer`.
 Verified static and offline (Tests). Seen in game (Runtime status): 1.0.4 at speed 5, and the Balance centre hold and the Drill input fix in this mod's own build.
-The Drill opening, the fast-exit fix and the Search input fix are seen in NoBrainer's build of the same code only.
+The Drill opening, the fast-exit fix, the Search input fix and the Search opening are seen in NoBrainer's build of the same code only.
 Not confirmed in game: the Frequency pipeline and the other lines of In-game tests still open.
 Do not enable together with NoBrainer: both automate the same input.
 
@@ -26,7 +26,7 @@ Do not enable together with NoBrainer: both automate the same input.
 - 2026-10-14 (user: "make it happen", after a read-only speed analysis the same day): build the three largest speed-ups: the Frequency pipeline, and Search transition skip and Symbols reroll by reopening the terminal.
   - Rejected then and still: the final press and cancel in the same frame (a dropped press frame ends the session unsolved).
   - Rejected then: seed-predicted Drill and Search openings, because they rely on a client reproducing each minigame extension's seed.
-  - Since then the client seed counter does that (in game since 2026-10-25) and the Drill opening was built (2026-10-28, below). A Search entry-frame opening is still not done (2026-11-08, below).
+  - Since then the client seed counter does that (in game since 2026-10-25) and the Drill opening was built (2026-10-28, below). The Search opening followed on 2026-12-17 (below).
 - 2026-10-25 (user: "jag vill återgå i betterbrainer till 1.0.4 ... de är för starka"): Symbols reroll, Search transition skip and their reopen controller are not in BetterBrainer.
   - They live on in NoBrainer; its `DESIGN.md` has their design and in-game history.
   - BetterBrainer keeps the Frequency pipeline (user decision the same day).
@@ -38,7 +38,9 @@ Do not enable together with NoBrainer: both automate the same input.
   - Search and Drill no longer pass the player's own keys while the session has no gameplay state of its own. Search returns a released primary and neutral directions while the client shows a transition: the server leaves it on its own clock (`minigame_decode_search.lua:163-201`), so a held or clicked key scored at the old cursor (a stall at 0.3 s receipts with the key held). Drill returns neutral directions until this session's own state arrives, on a first hack (client minigame still in `none`), on a re-hack that still shows the solved board, and in a transition: one held direction selected a node the solver never sent and switched planned aim off for the mission (any W held after the entry frame without the opening, about 0.3 s with it at 300 ms). No server gate changed; the server ignores neutral input.
   - A warning in chat when NoBrainer is enabled too (`on_all_mods_loaded`, and when the mod is enabled later).
   - The core shares `ctx.MOVE`, `ctx.PRIMARY`, `ctx.movement` and the receipt tracker `ctx.openings` (Drill, Frequency); unreachable input branches are gone (the only caller passes `"input_service"` and a time; `action_one_released` is not a game input, `input_handler_settings.lua:26`). Every suite gave byte-identical output.
-  - Not done, by decision: a fix for Frequency receipts of a previous session after a re-entry within one round trip (Open items); the Symbols retry after a lost press (it would replace the recorded cancel rule); a Search entry-frame opening.
+  - Not done, by decision: a fix for Frequency receipts of a previous session after a re-entry within one round trip (Open items); the Symbols retry after a lost press (it would replace the recorded cancel rule); a Search entry-frame opening (built 2026-12-17, below).
+
+- 2026-12-17 (user: "synkronisera det in i betterbrainer också", after the in-game checks in NoBrainer): the Search seed-predicted opening comes here from NoBrainer, speed 5 only, with its board check. Design, offline numbers and the in-game checks are in NoBrainer's `DESIGN.md` (Search seed-predicted opening; Runtime status 2026-12-17). Like the Drill opening it sends the first step earlier and never closes or reopens a terminal, so it is not one of the reopen features the 2026-10-25 decision keeps out.
 
 ## Balance centre hold (`balance.lua`)
 - The design, the offline numbers and the in-game checks are in NoBrainer's `DESIGN.md` (Balance centre hold, Runtime status). In short, it cancels the outward push in full and steers along a velocity target toward the centre with a braking curve. The 1.0.4 controller scaled its command by 0.35 and rested about 0.13 radii off centre.
@@ -65,12 +67,12 @@ Do not enable together with NoBrainer: both automate the same input.
 
 ## Tests
 See `tests/README.md` (command, what it checks, dated result). Offline evidence, not in-game results.
-- Counts at 1.2.0 (2026-11-08): speed 85/85, search 25/25, drill 36/36, reopen 14/14, balance 7/7, scan markers 4/4.
+- Counts at 1.2.0 (2026-11-08): speed 85/85, search 25/25, drill 36/36, reopen 14/14, balance 7/7, scan markers 4/4. Since 2026-12-17 reopen 21/21 (seven Search opening cases).
 - `speed_spec.lua`: the receipt and timing gates of Frequency, Search, Symbols and Scan, and whole solves with delayed receipts.
   - It includes 12 lifecycle cases: disable, gameplay exit, unload and auto-solve off mid-session leave no automation and no mistake.
 - `search_spec.lua`: the Search pre-send, and 4 held-key and click cases that fail without the 2026-11-08 input fix.
 - `drill_spec.lua`: the Drill aim planner and transition hold.
-- `reopen_spec.lua`: six Frequency pipeline cases, seven Drill opening cases and one Drill case with W held into a first hack and a re-hack.
+- `reopen_spec.lua`: six Frequency pipeline cases, seven Drill opening cases, one Drill case with W held into a first hack and a re-hack, and seven Search opening cases (the same as NoBrainer's; the wrong-board case fails without the board check).
   - The W-held case fails without the 2026-11-08 input fix.
   - One opening case is the re-hack after a decoder interrupt. Without the fast-exit fix it closed unsolved on every seed it reached.
 - `balance_spec.lua`: the Balance centre hold (numbers in NoBrainer's `DESIGN.md`). `scan_marker_spec.lua`: the Scan highlight markers.

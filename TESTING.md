@@ -1,6 +1,6 @@
 # BetterBrainer Runtime Acceptance
 
-Latest revision: **14/14 reopen checks**, **36/36 Drill checks**, **25/25 Search checks**, **85/85 speed checks**, **7/7 Balance checks** and **4/4 scan marker checks** pass offline in LuaJIT against Darktide 1.13.0 Lua source. The earlier 173/173 integration result and validation records below are historical. The acceptance checklist is not a reported live pass.
+Latest revision: **21/21 reopen checks** (2026-12-17, with the Search opening), **36/36 Drill checks**, **25/25 Search checks**, **85/85 speed checks**, **7/7 Balance checks** and **4/4 scan marker checks** pass offline in LuaJIT against Darktide 1.13.0 Lua source. The earlier 173/173 integration result and validation records below are historical. The acceptance checklist is not a reported live pass.
 
 ## Player Input Kept Out Of Search And Drill, Both-Enabled Warning — 2026-11-08
 

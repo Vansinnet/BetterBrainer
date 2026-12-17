@@ -161,7 +161,7 @@ Last results (2026-10-04): **21 passed, 0 failed**, about 70 seconds. 2026-11-08
 
 | Command | What it checks | Last result |
 |---|---|---|
-| `reopen_spec.lua` | The Frequency pipeline through both sides' state machines; the Drill seed-predicted opening (kept, seed and first-seed boards, a wrong board, quick re-entry, W held, local server) a Drill re-hack after a decoder interrupt, and W held 0.6 s into a first hack and a re-hack (fails with the `drill.lua` before 2026-11-08) | 2026-11-08: 14/14, zero mistakes in every case |
+| `reopen_spec.lua` | The Frequency pipeline through both sides' state machines; the Drill seed-predicted opening (kept, seed and first-seed boards, a wrong board, quick re-entry, W held, local server) a Drill re-hack after a decoder interrupt, W held 0.6 s into a first hack and a re-hack (fails with the `drill.lua` before 2026-11-08), and the Search seed-predicted opening (first-seed and kept boards, a step the server does not run, a wrong board, speed 5 only) | 2026-12-17: 21/21, zero mistakes in every case |
 
 How it works:
 - A small model of the character state machine wraps the real `PlayerCharacterStateMinigame` and minigame classes on both sides. A cancel exits through the real `on_exit`. A sampled `interact_pressed` re-enters if the decoder allows it: minigame inactive, more than 0.1 s since that side's last entry.
