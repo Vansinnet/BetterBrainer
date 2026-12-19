@@ -1,6 +1,6 @@
 # BetterBrainer: design
-Status: 1.2.0 is released (tag `v1.2.0`, 2026-11-09, GitHub and Nexus), together with NoBrainer 4.3.0 with the same shared code.
-Since the tag: the Search seed-predicted opening (2026-12-17, not released). ModID `BetterBrainer`.
+Status: 1.3.0 is released (tag `v1.3.0`, 2026-12-19, GitHub and Nexus), together with NoBrainer 4.4.0 with the same shared code.
+No shipped file has changed since the tag. ModID `BetterBrainer`.
 Verified static and offline (Tests). Seen in game (Runtime status): 1.0.4 at speed 5, and the Balance centre hold and the Drill input fix in this mod's own build.
 The Drill opening, the fast-exit fix, the Search input fix and the Search opening are seen in NoBrainer's build of the same code only.
 Not confirmed in game: the Frequency pipeline and the other lines of In-game tests still open.
@@ -67,7 +67,7 @@ Do not enable together with NoBrainer: both automate the same input.
 
 ## Tests
 See `tests/README.md` (command, what it checks, dated result). Offline evidence, not in-game results.
-- Counts at 1.2.0 (2026-11-08): speed 85/85, search 25/25, drill 36/36, reopen 14/14, balance 7/7, scan markers 4/4. Since 2026-12-17 reopen 21/21 (seven Search opening cases).
+- Counts at 1.2.0 (2026-11-08): speed 85/85, search 25/25, drill 36/36, reopen 14/14, balance 7/7, scan markers 4/4. At 1.3.0 reopen 21/21 (seven Search opening cases).
 - `speed_spec.lua`: the receipt and timing gates of Frequency, Search, Symbols and Scan, and whole solves with delayed receipts.
   - It includes 12 lifecycle cases: disable, gameplay exit, unload and auto-solve off mid-session leave no automation and no mistake.
 - `search_spec.lua`: the Search pre-send, and 4 held-key and click cases that fail without the 2026-11-08 input fix.
