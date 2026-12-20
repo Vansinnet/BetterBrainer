@@ -194,7 +194,7 @@ Offline evidence, not in-game results.
 & tools\luajit\luajit.exe mods\active\BetterBrainer\tests\balance_spec.lua
 ```
 
-A closed loop of the server's `update` and `on_axis_set` (`minigame_balance.lua:89-187`, game settings) against `balance.lua` over a delayed link, without the fixture. Positions reach the solver quantized, and the server may run input up to two ticks later than the solver assumes. It measures the distance from the centre with kicks and the hold without them, as host and at 30-250 ms. Kicks take the game's seven directions (the engine's `math.random(0, math.pi * 2)` returns 0-6; LuaJIT's own, which the file used before 2026-12-17, returns 0-7). Thresholds are in the file; an optional argument runs another `balance.lua`. Last result 2026-12-17: 7/7 (1.0.4 solver: 0/7). The same file is NoBrainer's, where the in-game checks are recorded. The same file is NoBrainer's, where the in-game checks are recorded.
+A closed loop of the server's `update` and `on_axis_set` (`minigame_balance.lua:89-187`, game settings) against `balance.lua` over a delayed link, without the fixture. Positions reach the solver quantized, and the server may run input up to two ticks later than the solver assumes. It measures the distance from the centre with kicks and the hold without them, as host and at 30-400 ms. Kicks take the game's seven directions (the engine's `math.random(0, math.pi * 2)` returns 0-6; LuaJIT's own, which the file used before 2026-12-17, returns 0-7). Thresholds are in the file; an optional argument runs another `balance.lua`. Last result 2026-12-20: 11/11. See NoBrainer's DESIGN.md for the earlier in-game checks.
 
 ## Server input state in the fixture
 

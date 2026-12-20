@@ -43,6 +43,8 @@ Do not enable together with NoBrainer: both automate the same input.
 - 2026-12-17 (user: "synkronisera det in i betterbrainer också", after the in-game checks in NoBrainer): the Search seed-predicted opening comes here from NoBrainer, speed 5 only, with its board check. Design, offline numbers and the in-game checks are in NoBrainer's `DESIGN.md` (Search seed-predicted opening; Runtime status 2026-12-17). Like the Drill opening it sends the first step earlier and never closes or reopens a terminal, so it is not one of the reopen features the 2026-10-25 decision keeps out.
 
 ## Balance centre hold (`balance.lua`)
+- For forecasts beyond 100 ms, the push can flip if the predicted path crosses the centre on the wrong side. During replay only, scale it down linearly inside a radius of `2 * balance_push_ratio * elapsed²` (tuned offline). Steering still cancels the full push at the forecast position. Edge braking, receipt freshness and restart gates are unchanged.
+- Offline, 11/11 Balance cases pass. At 300 ms with two extra ticks of input delay, peak distance fell from 0.516 to 0.491 radii and RMS from 0.174 to 0.165. At 400 ms with nominal timing, peak fell from 0.623 to 0.515 and RMS from 0.215 to 0.200. The change limits large excursions. It cannot anticipate random kicks or guarantee a quieter hold between them.
 - The design, the offline numbers and the in-game checks are in NoBrainer's `DESIGN.md` (Balance centre hold, Runtime status). In short, it cancels the outward push in full and steers along a velocity target toward the centre with a braking curve. The 1.0.4 controller scaled its command by 0.35 and rested about 0.13 radii off centre.
 
 ## Frequency pipeline (`frequency.lua`)
@@ -100,6 +102,7 @@ Every row is a client of a mission server. A NoBrainer row counts here because t
 
 What has been built and not yet seen in the game, one line per test (format in `docs/testing.md`; `python -I tools\mod-status.py --open-tests` lists every mod's). Remove a line when its test has been run and record the result under Runtime status. Older "untested" notes elsewhere in this file are history: this list is the current one.
 
+- [special] As a mission client near 300 ms with only BetterBrainer automating Balance, run an auto-balance terminal through several kicks -> the point returns near centre, progress continues and steering stops on exit. (unreleased; open since 2026-12-20)
 - [special] In cm_habs, re-hack a decoder after an interrupt, walking in with W held -> the Drill solves without closing by itself and the log has no `Drill: unexplained node` line. (released; open since 2026-11-08)
 - [special] Hot join a cm_habs mission in progress and hack a decoder at Drill speed 5 -> it solves with no mistake; the log has an opening or one `differs` line, never `unexplained`. (released; open since 2026-10-28)
 - [mission] Disable the mod in Mod Options with a hack terminal open, enable it, then reopen the terminal -> no press or held key while disabled, no fail sound, and the reopened hack solves. (released; open since 2026-11-08)
