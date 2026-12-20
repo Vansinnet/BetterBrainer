@@ -1,6 +1,6 @@
 # BetterBrainer
 
-Current release: **1.2.0**.
+Current release: **1.3.1**.
 
 A standalone DMF mod for Darktide minigame assistance. This is a new implementation, not a dependency or extension of NoBrainer.
 
@@ -29,7 +29,7 @@ The installed directory, manifest and DMF ID are all `BetterBrainer`. Add `Bette
 
 ## Downloads
 
-Download `BetterBrainer.zip` from the [latest release](../../releases/latest). It contains the installed `BetterBrainer` folder, its `.mod` manifest, required `scripts/` files, README and license. Do not use GitHub's automatically generated source-code archives for installation.
+Download `BetterBrainer.zip` from the [latest release](../../releases/latest). It contains the installed `BetterBrainer` folder, its `.mod` manifest and required `scripts/` files. Do not use GitHub's automatically generated source-code archives for installation.
 
 ## Implementation
 

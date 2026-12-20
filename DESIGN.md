@@ -1,5 +1,5 @@
 # BetterBrainer: design
-Status: 1.3.0 is released (tag `v1.3.0`, 2026-12-19, GitHub and Nexus), together with NoBrainer 4.4.0 with the same shared code.
+Status: 1.3.1 (tag `v1.3.1`, GitHub and Nexus) shares the Balance forecast change with NoBrainer 4.4.1.
 No shipped file has changed since the tag. ModID `BetterBrainer`.
 Verified static and offline (Tests). Seen in game (Runtime status): 1.0.4 at speed 5, and the Balance centre hold and the Drill input fix in this mod's own build.
 The Drill opening, the fast-exit fix, the Search input fix and the Search opening are seen in NoBrainer's build of the same code only.
@@ -102,7 +102,7 @@ Every row is a client of a mission server. A NoBrainer row counts here because t
 
 What has been built and not yet seen in the game, one line per test (format in `docs/testing.md`; `python -I tools\mod-status.py --open-tests` lists every mod's). Remove a line when its test has been run and record the result under Runtime status. Older "untested" notes elsewhere in this file are history: this list is the current one.
 
-- [special] As a mission client near 300 ms with only BetterBrainer automating Balance, run an auto-balance terminal through several kicks -> the point returns near centre, progress continues and steering stops on exit. (unreleased; open since 2026-12-20)
+- [special] As a mission client near 300 ms with only BetterBrainer automating Balance, run an auto-balance terminal through several kicks -> the point returns near centre, progress continues and steering stops on exit. (released; open since 2026-12-20)
 - [special] In cm_habs, re-hack a decoder after an interrupt, walking in with W held -> the Drill solves without closing by itself and the log has no `Drill: unexplained node` line. (released; open since 2026-11-08)
 - [special] Hot join a cm_habs mission in progress and hack a decoder at Drill speed 5 -> it solves with no mistake; the log has an opening or one `differs` line, never `unexplained`. (released; open since 2026-10-28)
 - [mission] Disable the mod in Mod Options with a hack terminal open, enable it, then reopen the terminal -> no press or held key while disabled, no fail sound, and the reopened hack solves. (released; open since 2026-11-08)
